@@ -11,20 +11,27 @@ All requests to Omnivox go through this browser:
 - **Downloads** use `fetch()` in a new browser page with `credentials: 'include'`, so cookies are sent automatically
 - **Page loads** use iframes within the main page, inheriting the session
 
-## Access Key (REST API)
+## Access Key
 
-All REST API endpoints require the `x-mcp-auth` header with a 32-byte hex access key.
+The same access key is used for both the REST API and the MCP endpoint. It's a 32-byte hex string auto-generated on first run and stored at `data/accessKey.txt`.
 
-The key is auto-generated on first run and stored at `data/accessKey.txt`. It's printed to the console on startup.
+### REST API
+
+All REST endpoints require the key in the `x-mcp-auth` header:
 
 ```bash
-# Example request
 curl -H "x-mcp-auth: YOUR_KEY_HERE" http://localhost:3000/lea/courses
 ```
 
-**Exceptions:** The `/download/document` and `/download/assignment-file` routes skip access key validation — they use web tokens instead.
+### MCP Endpoint
 
-The MCP endpoint at `/mcp` also skips access key validation (it has its own auth).
+The MCP endpoint requires the key as a `key` query parameter:
+
+```
+http://localhost:3000/mcp?key=YOUR_KEY_HERE
+```
+
+**Exceptions:** The `/download/document` and `/download/assignment-file` routes skip access key validation — they use web tokens instead.
 
 ## Web Tokens (Download Links)
 
