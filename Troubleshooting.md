@@ -2,7 +2,7 @@
 
 Quick fixes for common issues. Each section includes the symptom, cause, and fix.
 
-> **Check your data directory first.** The server reads from `~/.omnivox/` by default, but this can be overridden with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
+> **Check your data directory first.** The server prints `Data directory: <path>` on startup — that's where it reads config, cookies, browser profile, and access key. The default is `~/.omnivox/`, but this can be overridden with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
 > - **Environment:** `echo $OMNIVOX_DATA_DIR`
 > - **`.env` file** in the project root
 > - **`docker-compose.yml`** `environment` section
