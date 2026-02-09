@@ -2,11 +2,12 @@
 
 Quick fixes for common issues. Each section includes the symptom, cause, and fix.
 
-> **Check your data directory first.** The server reads from `~/.omnivox/` by default, but this can be overridden with the `OMNIVOX_DATA_DIR` environment variable. If things aren't where you expect, check whether an override is set:
-> ```bash
-> echo $OMNIVOX_DATA_DIR
-> ```
-> If it's set, that's where the server is reading/writing — not `~/.omnivox/`.
+> **Check your data directory first.** The server reads from `~/.omnivox/` by default, but this can be overridden with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
+> - **Environment:** `echo $OMNIVOX_DATA_DIR`
+> - **`.env` file** in the project root
+> - **`docker-compose.yml`** `environment` section
+>
+> If it's set anywhere, that's where the server is reading/writing — not `~/.omnivox/`.
 
 ---
 
