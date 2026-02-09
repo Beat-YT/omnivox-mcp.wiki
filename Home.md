@@ -10,6 +10,10 @@ An MCP (Model Context Protocol) server that exposes Quebec college student porta
 - **Internal messaging (MIO)** — read, search, send, flag, move, delete messages
 - **Persistent browser session** — Chrome profile survives restarts, no repeated logins
 
+## Disclaimer
+
+This project is unofficial and not affiliated with, endorsed by, or associated with Skytech Communications, Omnivox, or any Quebec college. It is provided as-is for personal and educational use only. Use it at your own risk — the authors are not responsible for any consequences resulting from its use, including but not limited to account restrictions, data loss, or violations of your institution's terms of service.
+
 ## Wiki Pages
 
 - [[Setup]] — Prerequisites, installation, and first run

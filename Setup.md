@@ -84,6 +84,45 @@ On first launch, Puppeteer imports the cookies into a persistent Chrome profile.
 
 > **Note:** If the Omnivox session expires, you'll need to re-authenticate locally and copy the files again. You can also copy the entire `data/browser/` directory if you want to transfer an established browser session directly.
 
+### 4. Reverse proxy with Nginx (recommended)
+
+Do not expose the server directly to the internet. Use Nginx as a reverse proxy with HTTPS to encrypt traffic — the access key and session cookies are sent in headers.
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name omnivox.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/omnivox.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/omnivox.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        # SSE support for MCP transport
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 86400s;
+    }
+}
+```
+
+When using a reverse proxy, set `MCP_SERVER_URL` to your public URL so download links point to the right place:
+
+```bash
+MCP_SERVER_URL=https://omnivox.example.com npm start
+```
+
+## Security Precautions
+
+- **Keep `data/` private.** It contains your Omnivox session, access key, and browser profile. Never commit it to git or share it publicly.
+- **Access key = full access.** Anyone with your `data/accessKey.txt` can read your grades, messages, and documents. Treat it like a password.
+- **HTTPS is essential.** Without it, the access key is sent in plaintext over the network. Always use a reverse proxy with TLS in production.
+- **Download tokens are short-lived but reusable.** Token-based download links expire after 15 minutes but can be used multiple times within that window. Don't share them with untrusted parties.
+- **Bind to localhost.** By default the server listens on all interfaces. When behind a reverse proxy, bind to localhost only: `PORT=3000 HOST=127.0.0.1 npm start` (or use firewall rules).
+
 ## Environment Variables
 
 | Variable | Default | Description |
