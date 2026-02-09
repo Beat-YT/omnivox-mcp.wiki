@@ -118,7 +118,7 @@ MCP_SERVER_URL=https://omnivox.example.com npm start
 ## Security Precautions
 
 - **Keep `data/` private.** It contains your Omnivox session, access key, and browser profile. Never commit it to git or share it publicly.
-- **Access key = full access.** Anyone with your `data/accessKey.txt` can read your grades, messages, and documents. Treat it like a password.
+- **Access key = full access.** Anyone with your `data/accessKey.txt` can read your grades, messages, and documents. Treat it like a password. **Do not share your access key with anyone.**
 - **HTTPS is essential.** Without it, the access key is sent in plaintext over the network. Always use a reverse proxy with TLS in production.
 - **Download tokens are short-lived but reusable.** Token-based download links expire after 15 minutes but can be used multiple times within that window. Don't share them with untrusted parties.
 - **Bind to localhost.** By default the server listens on all interfaces. When behind a reverse proxy, bind to localhost only: `PORT=3000 HOST=127.0.0.1 npm start` (or use firewall rules).
