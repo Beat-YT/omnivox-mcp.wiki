@@ -1,6 +1,6 @@
 # REST API
 
-All endpoints require the `x-mcp-auth` header with the access key from `data/accessKey.txt`, except download routes which use token authentication.
+All endpoints require the `x-mcp-auth` header with the access key from `~/.omnivox/accessKey.txt`, except download routes which use token authentication.
 
 Base URL: `http://localhost:3000` (or `PORT` env var)
 

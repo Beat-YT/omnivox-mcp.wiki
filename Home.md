@@ -16,7 +16,7 @@ An MCP (Model Context Protocol) server that exposes Quebec college student porta
 
 - **You log in yourself** through the Electron app — your Omnivox password is entered directly on the official Omnivox login page. This project never asks for, stores, or transmits your password.
 - **No external servers.** The MCP server runs entirely on your machine. Your data never passes through any third-party service — all requests go directly between your server and Omnivox.
-- **Session stays local.** The browser session and cookies are stored in `data/` on your disk. Only you have access to them.
+- **Session stays local.** The browser session and cookies are stored in `~/.omnivox/` on your disk. Only you have access to them.
 - **Open source.** The entire codebase is here for you to inspect. There are no hidden network calls, analytics, or telemetry.
 
 ## Disclaimer

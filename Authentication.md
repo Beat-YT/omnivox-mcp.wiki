@@ -4,7 +4,7 @@ Omnivox MCP has three authentication layers: Omnivox session auth (handled by Pu
 
 ## Omnivox Session (Puppeteer)
 
-The server runs a persistent Puppeteer browser logged into Omnivox. On first launch, session cookies from the Electron auth app are imported into a Chrome profile at `data/browser/`. After that, the browser profile persists across restarts — no re-authentication needed unless the session expires on Omnivox's side.
+The server runs a persistent Puppeteer browser logged into Omnivox. On first launch, session cookies from the Electron auth app are imported into a Chrome profile at `~/.omnivox/browser/`. After that, the browser profile persists across restarts — no re-authentication needed unless the session expires on Omnivox's side.
 
 All requests to Omnivox go through this browser:
 - **API calls** use `Skytech.Commun.Utils.HttpRequestWorker.PostJSON` inside `page.evaluate()`, so Omnivox's own JS handles challenge-response auth automatically
@@ -13,7 +13,7 @@ All requests to Omnivox go through this browser:
 
 ## Access Key
 
-The same access key is used for both the REST API and the MCP endpoint. It's a 32-byte hex string auto-generated on first run and stored at `data/accessKey.txt`.
+The same access key is used for both the REST API and the MCP endpoint. It's a 32-byte hex string auto-generated on first run and stored at `~/.omnivox/accessKey.txt`.
 
 ### REST API
 
