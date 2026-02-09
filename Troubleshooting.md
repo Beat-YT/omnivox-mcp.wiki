@@ -1,0 +1,232 @@
+# Troubleshooting
+
+Quick fixes for common issues. Each section includes the symptom, cause, and fix.
+
+---
+
+## Electron Auth App
+
+### Electron app won't start
+
+**Symptom:** `npm start` in `omnivox-connection/` fails or nothing happens.
+
+**Fix:**
+```bash
+cd omnivox-connection
+rm -rf node_modules
+npm install
+npm start
+```
+
+If you're on Linux and see GPU/display errors, make sure you have a desktop environment. The Electron app cannot run headless — it opens a real browser window.
+
+### Login page is blank or doesn't load
+
+**Symptom:** The Electron window opens but shows a white/blank page.
+
+**Cause:** Network issue, or Omnivox is down.
+
+**Fix:** Check that you can access `https://mobl.omnivox.ca` in a regular browser. If Omnivox is up, try restarting the Electron app.
+
+### No success dialog after logging in
+
+**Symptom:** You logged in and see the Omnivox home page, but no dialog appeared.
+
+**Cause:** The app captures the session when Omnivox calls `WebUI.SetDefaultPage` internally. If the login flow changed or was interrupted, this command may not have fired.
+
+**Fix:** Close the window, delete any partial files, and try again:
+```bash
+rm -f cookies.json config.json
+npm start
+```
+
+Make sure you complete the full login — enter credentials, go through any verification steps, and wait for the main Omnivox portal to load.
+
+### Files saved to wrong location
+
+**Symptom:** You can't find `cookies.json` and `config.json`.
+
+**Cause:** The Electron app writes to two places: `~/.omnivox/` and the current working directory.
+
+**Fix:** Check both locations. On Windows, `~/.omnivox/` is `C:\Users\<YourName>\.omnivox\`. The success dialog shows the exact paths.
+
+---
+
+## Server Startup
+
+### "Cookie file not found" or "Configuration file not found"
+
+**Symptom:** Server crashes on `npm start` with one of these errors.
+
+**Cause:** The Electron auth app hasn't been run, or the files aren't in `~/.omnivox/`.
+
+**Fix:**
+1. Run the Electron app and complete login (see above)
+2. Verify the files exist:
+   ```bash
+   ls ~/.omnivox/cookies.json ~/.omnivox/config.json
+   ```
+3. If deploying to a remote server, copy the files:
+   ```bash
+   scp cookies.json config.json user@server:~/.omnivox/
+   ```
+
+### "Missing required configuration fields"
+
+**Symptom:** Server crashes saying `config.json` is missing required fields.
+
+**Cause:** The `config.json` file is corrupted or incomplete — usually from an interrupted auth session.
+
+**Fix:** Re-run the Electron app:
+```bash
+npm run reset
+cd omnivox-connection && npm start
+```
+
+### Puppeteer fails to launch (Linux)
+
+**Symptom:** Error mentioning missing shared libraries, `libnss3`, `libatk`, `libgbm`, etc.
+
+**Cause:** Chromium needs system libraries that aren't installed.
+
+**Fix (Debian/Ubuntu):**
+```bash
+sudo apt-get update && sudo apt-get install -y \
+  ca-certificates fonts-liberation libasound2 libatk-bridge2.0-0 \
+  libatk1.0-0 libcups2 libdbus-1-3 libdrm2 libgbm1 libgtk-3-0 \
+  libnspr4 libnss3 libx11-xcb1 libxcomposite1 libxdamage1 \
+  libxfixes3 libxrandr2 libxshmfence1 xdg-utils
+```
+
+The Dockerfile already includes these — this only affects native Linux installs.
+
+### Port already in use
+
+**Symptom:** `EADDRINUSE: address already in use :::3000`
+
+**Fix:** Either kill the existing process or use a different port:
+```bash
+PORT=3001 npm start
+```
+
+---
+
+## Session & Request Errors
+
+### Requests suddenly start failing
+
+**Symptom:** Tools/endpoints that were working now return errors or empty data.
+
+**Cause:** The Omnivox session expired. Sessions don't last forever — Omnivox may invalidate them after inactivity or periodically.
+
+**Fix:** Re-authenticate:
+```bash
+npm run reset
+cd omnivox-connection && npm start
+# Log in, wait for success dialog, close the window
+cd .. && npm start
+```
+
+The Electron app automatically deletes the stale browser profile, so the server starts fresh.
+
+### "Skytech is not defined" or timeout waiting for Skytech
+
+**Symptom:** Server starts but hangs or errors with a timeout on the Skytech check.
+
+**Cause:** The Omnivox page didn't load properly — usually a session issue or network problem.
+
+**Fix:**
+1. Check your internet connection
+2. Verify Omnivox is accessible: `https://mobl.omnivox.ca`
+3. Re-authenticate with `npm run reset` + Electron app
+
+### Download links return 401 or 403
+
+**Symptom:** URLs from `get-document-link` or `get-assignment-file-link` don't work.
+
+**Cause:**
+- **401:** The web token expired (tokens last 15 minutes). Generate a new link.
+- **403:** `MCP_SERVER_URL` is not set or doesn't match the URL you're accessing. Download link tools require the server to be publicly accessible.
+
+---
+
+## Cross-Machine Setup
+
+### Copied files but server still fails
+
+**Symptom:** You copied `cookies.json` and `config.json` to the server but it still says files not found.
+
+**Cause:** Files aren't in the right directory.
+
+**Fix:** The server reads from `~/.omnivox/` by default. Make sure the files are there:
+```bash
+mkdir -p ~/.omnivox
+cp cookies.json config.json ~/.omnivox/
+```
+
+Or override the location:
+```bash
+OMNIVOX_DATA_DIR=/path/to/your/files npm start
+```
+
+### Permission denied on ~/.omnivox/
+
+**Symptom:** Server can't read or write to `~/.omnivox/`.
+
+**Fix:**
+```bash
+chmod 700 ~/.omnivox
+chmod 600 ~/.omnivox/*.json
+```
+
+---
+
+## Docker
+
+### Container can't find cookies/config
+
+**Symptom:** Container starts but crashes with "Cookie file not found."
+
+**Cause:** The volume mount isn't mapping correctly.
+
+**Fix:** Make sure `~/.omnivox/` exists on the host with the auth files before running:
+```bash
+ls ~/.omnivox/cookies.json ~/.omnivox/config.json
+docker compose up --build
+```
+
+The `docker-compose.yml` mounts `~/.omnivox/` from the host. If you need a custom path, set `OMNIVOX_DATA_DIR` on the host:
+```bash
+OMNIVOX_DATA_DIR=/custom/path docker compose up --build
+```
+
+### Chromium crashes inside container
+
+**Symptom:** Puppeteer errors about sandbox or GPU.
+
+**Fix:** The Dockerfile installs Chromium dependencies, but if you're using a custom base image, make sure the deps from the Dockerfile's `apt-get install` are present. Puppeteer runs with `--no-sandbox` in containers by default.
+
+---
+
+## MCP Connection
+
+### MCP client can't connect
+
+**Symptom:** Your MCP client (Claude Desktop, etc.) fails to connect to `http://localhost:3000/mcp?key=...`.
+
+**Fix:**
+1. Verify the server is running: `curl http://localhost:3000/mcp?key=YOUR_KEY`
+2. Check the access key matches `~/.omnivox/accessKey.txt`
+3. Make sure you're using the Streamable HTTP transport, not STDIO
+
+### Access key doesn't work
+
+**Symptom:** 401 or 403 on every request.
+
+**Fix:** The access key is in `~/.omnivox/accessKey.txt`. If you've run `npm run reset`, a new key is generated on the next server start — update your client config with the new key.
+
+---
+
+## Still stuck?
+
+Open an issue: https://github.com/Beat-YT/omnivox-mcp/issues

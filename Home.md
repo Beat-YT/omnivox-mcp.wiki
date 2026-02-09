@@ -30,3 +30,4 @@ This project is unofficial and not affiliated with, endorsed by, or associated w
 - [[MCP Tools]] — Full reference for all 28 MCP tools
 - [[REST API]] — Full reference for all REST endpoints
 - [[Authentication]] — Access keys, web tokens, and Omnivox auth
+- [[Troubleshooting]] — Common issues and fixes
