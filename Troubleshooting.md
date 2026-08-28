@@ -35,27 +35,21 @@ If you're on Linux and see GPU/display errors, make sure you have a desktop envi
 
 **Fix:** Check that you can access `https://mobl.omnivox.ca` in a regular browser. If Omnivox is up, try restarting the Electron app.
 
-### No success dialog after logging in
+### App never offers the files after logging in
 
-**Symptom:** You logged in and see the Omnivox home page, but no dialog appeared.
+**Symptom:** You logged in and see the Omnivox home page, but the app never offers `cookies.json` / `config.json` to save.
 
 **Cause:** The app captures the session when Omnivox calls `WebUI.SetDefaultPage` internally. If the login flow changed or was interrupted, this command may not have fired.
 
-**Fix:** Close the window, delete any partial files, and try again:
-```bash
-rm -f cookies.json config.json
-npm start
-```
+**Fix:** Close the window and try again. Make sure you complete the full login — enter credentials, go through any verification steps, and wait for the main Omnivox portal to load.
 
-Make sure you complete the full login — enter credentials, go through any verification steps, and wait for the main Omnivox portal to load.
+### Can't find the saved files
 
-### Files saved to wrong location
+**Symptom:** You saved `cookies.json` and `config.json` but can't find them.
 
-**Symptom:** You can't find `cookies.json` and `config.json`.
+**Cause:** The app saves each file through a save dialog — they went wherever you chose (typically your Downloads folder).
 
-**Cause:** The Electron app writes to two places: `~/.omnivox/` and the current working directory.
-
-**Fix:** Check both locations. On Windows, `~/.omnivox/` is `C:\Users\<YourName>\.omnivox\`. The success dialog shows the exact paths.
+**Fix:** Find them and move them into your data folder — the app does not place them there for you. See [Setup — the data folder](Setup#2-the-data-folder).
 
 ---
 
@@ -65,18 +59,19 @@ Make sure you complete the full login — enter credentials, go through any veri
 
 **Symptom:** Server crashes on `npm start` with one of these errors.
 
-**Cause:** The Electron auth app hasn't been run, or the files aren't in `~/.omnivox/`.
+**Cause:** The session files aren't in the data folder — the connection app doesn't place them automatically; you save them yourself and move them there.
 
 **Fix:**
-1. Run the Electron app and complete login (see above)
-2. Verify the files exist:
+1. Run the Electron app, complete login, and save both files (see above)
+2. Place them in the data folder and verify:
    ```bash
-   ls ~/.omnivox/cookies.json ~/.omnivox/config.json
+   ls ~/omnivox-data/cookies.json ~/omnivox-data/config.json
    ```
-3. If deploying to a remote server, copy the files:
+3. If deploying to a remote server, copy the files into the server's data folder:
    ```bash
-   scp cookies.json config.json user@server:~/.omnivox/
+   scp cookies.json config.json user@server:~/omnivox-data/
    ```
+4. Make sure `OMNIVOX_DATA_DIR` points at that folder (unset, the server looks in `~/.omnivox`)
 
 ### "Missing required configuration fields"
 
@@ -130,11 +125,12 @@ PORT=3001 npm start
 ```bash
 npm run reset
 cd omnivox-connection && npm start
-# Log in, wait for success dialog, close the window
+# Log in, save cookies.json + config.json, close the window
+# Place both files back into the data folder
 cd .. && npm start
 ```
 
-The Electron app automatically deletes the stale browser profile, so the server starts fresh.
+`npm run reset` clears the stale browser profile and session files from the data folder (it honors `OMNIVOX_DATA_DIR`), so the server starts fresh. The access key is cleared too — update clients with the new one after restart.
 
 ### "Skytech is not defined" or timeout waiting for Skytech
 
@@ -163,27 +159,23 @@ The Electron app automatically deletes the stale browser profile, so the server 
 
 **Symptom:** You copied `cookies.json` and `config.json` to the server but it still says files not found.
 
-**Cause:** Files aren't in the right directory.
+**Cause:** Files aren't in the directory the server actually reads.
 
-**Fix:** The server reads from `~/.omnivox/` by default. Make sure the files are there:
+**Fix:** The server reads the data folder from `OMNIVOX_DATA_DIR`, falling back to `~/.omnivox`. Put the files where the server looks:
 ```bash
-mkdir -p ~/.omnivox
-cp cookies.json config.json ~/.omnivox/
+mkdir -p ~/omnivox-data
+cp cookies.json config.json ~/omnivox-data/
+OMNIVOX_DATA_DIR=~/omnivox-data npm start
 ```
 
-Or override the location:
-```bash
-OMNIVOX_DATA_DIR=/path/to/your/files npm start
-```
+### Permission denied on the data folder
 
-### Permission denied on ~/.omnivox/
-
-**Symptom:** Server can't read or write to `~/.omnivox/`.
+**Symptom:** Server can't read or write the data folder.
 
 **Fix:**
 ```bash
-chmod 700 ~/.omnivox
-chmod 600 ~/.omnivox/*.json
+chmod 700 ~/omnivox-data
+chmod 600 ~/omnivox-data/*.json
 ```
 
 ---
@@ -194,17 +186,12 @@ chmod 600 ~/.omnivox/*.json
 
 **Symptom:** Container starts but crashes with "Cookie file not found."
 
-**Cause:** The volume mount isn't mapping correctly.
+**Cause:** The volume mount isn't mapping to a folder that has the session files.
 
-**Fix:** Make sure `~/.omnivox/` exists on the host with the auth files before running:
+**Fix:** The `docker-compose.yml` mounts the host data folder (from `OMNIVOX_DATA_DIR`, default `~/.omnivox`) into the container at `/data/omnivox`. Make sure the host folder has the auth files before starting:
 ```bash
-ls ~/.omnivox/cookies.json ~/.omnivox/config.json
-docker compose up --build
-```
-
-The `docker-compose.yml` mounts `~/.omnivox/` from the host. If you need a custom path, set `OMNIVOX_DATA_DIR` on the host:
-```bash
-OMNIVOX_DATA_DIR=/custom/path docker compose up --build
+ls ~/omnivox-data/cookies.json ~/omnivox-data/config.json
+OMNIVOX_DATA_DIR=~/omnivox-data docker compose up --build
 ```
 
 ### Chromium crashes inside container
