@@ -2,12 +2,12 @@
 
 Quick fixes for common issues. Each section includes the symptom, cause, and fix.
 
-> **Check your data directory first.** The server prints `Data directory: <path>` on startup — that's where it reads config, cookies, browser profile, and access key. The default is `~/.omnivox/`, but this can be overridden with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
+> **Check your data directory first.** The server prints `Data directory: <path>` on startup — that's where it reads config, cookies, browser profile, and access key. The default is the `data/` folder at the project root, overridable with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
 > - **Environment:** `echo $OMNIVOX_DATA_DIR`
 > - **`.env` file** in the project root
 > - **`docker-compose.yml`** `environment` section
 >
-> If it's set anywhere, that's where the server is reading/writing — not `~/.omnivox/`.
+> If it's set anywhere, that's where the server is reading/writing — not the default `data/` folder.
 
 ---
 
@@ -65,13 +65,13 @@ If you're on Linux and see GPU/display errors, make sure you have a desktop envi
 1. Run the Electron app, complete login, and save both files (see above)
 2. Place them in the data folder and verify:
    ```bash
-   ls ~/omnivox-data/cookies.json ~/omnivox-data/config.json
+   ls data/cookies.json data/config.json
    ```
 3. If deploying to a remote server, copy the files into the server's data folder:
    ```bash
-   scp cookies.json config.json user@server:~/omnivox-data/
+   scp cookies.json config.json user@server:omnivox-mcp/data/
    ```
-4. Make sure `OMNIVOX_DATA_DIR` points at that folder (unset, the server looks in `~/.omnivox`)
+4. Make sure `OMNIVOX_DATA_DIR` points at that folder (unset, the server uses `data/` at the project root)
 
 ### "Missing required configuration fields"
 
@@ -161,11 +161,11 @@ cd .. && npm start
 
 **Cause:** Files aren't in the directory the server actually reads.
 
-**Fix:** The server reads the data folder from `OMNIVOX_DATA_DIR`, falling back to `~/.omnivox`. Put the files where the server looks:
+**Fix:** The server reads the data folder from `OMNIVOX_DATA_DIR`, falling back to `data/` at the project root. Put the files where the server looks:
 ```bash
-mkdir -p ~/omnivox-data
-cp cookies.json config.json ~/omnivox-data/
-OMNIVOX_DATA_DIR=~/omnivox-data npm start
+mkdir -p data
+cp cookies.json config.json data/
+npm start
 ```
 
 ### Permission denied on the data folder
@@ -174,8 +174,8 @@ OMNIVOX_DATA_DIR=~/omnivox-data npm start
 
 **Fix:**
 ```bash
-chmod 700 ~/omnivox-data
-chmod 600 ~/omnivox-data/*.json
+chmod 700 data
+chmod 600 data/*.json
 ```
 
 ---
@@ -188,10 +188,10 @@ chmod 600 ~/omnivox-data/*.json
 
 **Cause:** The volume mount isn't mapping to a folder that has the session files.
 
-**Fix:** The `docker-compose.yml` mounts the host data folder (from `OMNIVOX_DATA_DIR`, default `~/.omnivox`) into the container at `/data/omnivox`. Make sure the host folder has the auth files before starting:
+**Fix:** The `docker-compose.yml` mounts the host data folder (from `OMNIVOX_DATA_DIR`, default `./data`) into the container at `/data/omnivox`. Make sure the host folder has the auth files before starting:
 ```bash
-ls ~/omnivox-data/cookies.json ~/omnivox-data/config.json
-OMNIVOX_DATA_DIR=~/omnivox-data docker compose up --build
+ls data/cookies.json data/config.json
+docker compose up --build
 ```
 
 ### Chromium crashes inside container
@@ -210,14 +210,14 @@ OMNIVOX_DATA_DIR=~/omnivox-data docker compose up --build
 
 **Fix:**
 1. Verify the server is running: `curl http://localhost:3000/mcp?key=YOUR_KEY`
-2. Check the access key matches `~/.omnivox/accessKey.txt`
+2. Check the access key matches `<data folder>/accessKey.txt`
 3. Make sure you're using the Streamable HTTP transport, not STDIO
 
 ### Access key doesn't work
 
 **Symptom:** 401 or 403 on every request.
 
-**Fix:** The access key is in `~/.omnivox/accessKey.txt`. If you've run `npm run reset`, a new key is generated on the next server start — update your client config with the new key.
+**Fix:** The access key is in `<data folder>/accessKey.txt`. If you've run `npm run reset`, a new key is generated on the next server start — update your client config with the new key.
 
 ---
 

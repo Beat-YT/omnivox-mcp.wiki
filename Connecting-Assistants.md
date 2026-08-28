@@ -2,7 +2,7 @@
 
 The server speaks to assistants two ways: **MCP** (Streamable HTTP) for clients that support it, and the **REST tool gateway + OpenAPI spec** for everything else. Both expose the same 33 tools.
 
-Your access key lives at `~/.omnivox/accessKey.txt` (printed on server startup).
+Your access key lives at `<data folder>/accessKey.txt` — `data/` at the project root by default (printed on server startup).
 
 ## MCP clients
 
