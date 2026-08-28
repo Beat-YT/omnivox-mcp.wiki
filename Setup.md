@@ -61,13 +61,15 @@ Keep this folder private — it *is* your Omnivox session. (The in-project `data
 
 ## 3a. Run with Docker (recommended)
 
-The repo ships a `Dockerfile` and `docker-compose.yml`. The compose file mounts your data folder into the container at `/data/omnivox` and sets `OMNIVOX_DATA_DIR` accordingly — the usual bind-mount pattern.
+The repo ships a `Dockerfile` and a `docker-compose.example.yml`. Copy the example, then edit it to point at your data folder:
 
 ```bash
+cp docker-compose.example.yml docker-compose.yml
+# Edit docker-compose.yml — replace /path/to/config/folder with the path to your data folder
 docker compose up -d
 ```
 
-By default the mount source is `./data`; set `OMNIVOX_DATA_DIR` on the host to mount a different folder (inside the container it's always `/data/omnivox`).
+The volume mount maps your data folder into the container at `/data/omnivox`. Your customized `docker-compose.yml` is gitignored so it won't be overwritten by updates.
 
 The compose file also:
 
