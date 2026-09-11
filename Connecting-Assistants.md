@@ -35,7 +35,7 @@ Add a remote MCP server with the URL above. For clients that configure JSON:
 
 ### stdio (deprecated)
 
-`npm run start:stdio` lets an MCP client launch the server as a subprocess over stdin/stdout. It works, but HTTP mode is the supported path — no access key handling, no REST gateway, and the client has to manage the process. See `AGENT_SETUP.md` in the repo if you really need it.
+`npm run start:stdio` lets an MCP client launch the server as a subprocess over stdin/stdout. It works, but HTTP mode is the supported path — no access key handling, no REST gateway, and the client has to manage the process.
 
 ## Non-MCP assistants (OpenAPI / JSON tool definitions)
 
