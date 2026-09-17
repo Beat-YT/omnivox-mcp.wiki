@@ -6,13 +6,14 @@ This wiki is the **operator's manual**: getting the server running and keeping i
 
 - [[Setup]] — prerequisites, installation, first login, Docker, VPS deployment, security precautions
 - [[Connecting Assistants]] — hooking up Claude and other assistants, MCP or not
+- [[Tools]] — the full catalog of tools with parameters and behavior notes
 - [[Troubleshooting]] — common issues and fixes
 
 Everything else lives in the repo:
 
 - [README](https://github.com/Beat-YT/omnivox-mcp#readme) — what this project is, the API surface (tools gateway, OpenAPI spec, `/Mobl/*` proxy), and the security model
 - [`docs/`](https://github.com/Beat-YT/omnivox-mcp/tree/main/docs) — the reverse-engineered Omnivox mobile API documentation
-- [`SKILL.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/SKILL.md) — tool descriptions and workflows, ready to hand to an assistant
+- [`SKILL.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/SKILL.md) — agent guidelines and workflows, ready to hand to an assistant
 - `GET /tools` and `GET /openapi.json` on a running server — the live tool catalog, always current
 
 ## Disclaimer
