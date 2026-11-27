@@ -2,7 +2,7 @@
 
 Quick fixes for common issues. Each section includes the symptom, cause, and fix.
 
-> **Check your data directory first.** The server prints `Data directory: <path>` on startup — that's where it reads config, cookies, browser profile, and access key. The default is the `data/` folder at the project root, overridable with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
+> **Check your data directory first.** The server prints `Data directory: <path>` on startup: that's where it looks for `session.json` and keeps its config, browser profile, and access key. The default is the `data/` folder at the project root, overridable with `OMNIVOX_DATA_DIR`. If things aren't where you expect, check for an override in:
 > - **Environment:** `echo $OMNIVOX_DATA_DIR`
 > - **`.env` file** in the project root
 > - **`docker-compose.yml`** `environment` section
@@ -11,13 +11,13 @@ Quick fixes for common issues. Each section includes the symptom, cause, and fix
 
 ---
 
-## Electron Auth App
+## Connection App
 
-### Electron app won't start
+### Connection app won't start
 
 **Symptom:** `npm start` in `omnivox-connection/` fails or nothing happens.
 
-**Fix:**
+**Fix:** On Windows, skip the source install entirely: download `omnivox-connection.exe` from the [releases page](https://github.com/Beat-YT/omnivox-mcp/releases/latest) and run it. Elsewhere, reinstall its dependencies:
 ```bash
 cd omnivox-connection
 rm -rf node_modules
@@ -25,65 +25,78 @@ npm install
 npm start
 ```
 
-If you're on Linux and see GPU/display errors, make sure you have a desktop environment. The Electron app cannot run headless — it opens a real browser window.
+If you're on Linux and see GPU/display errors, make sure you have a desktop environment. The connection app cannot run headless: it opens a real browser window.
 
 ### Login page is blank or doesn't load
 
-**Symptom:** The Electron window opens but shows a white/blank page.
+**Symptom:** The app's window opens but shows a white/blank page.
 
 **Cause:** Network issue, or Omnivox is down.
 
-**Fix:** Check that you can access `https://mobl.omnivox.ca` in a regular browser. If Omnivox is up, try restarting the Electron app.
+**Fix:** Check that you can access `https://mobl.omnivox.ca` in a regular browser. If Omnivox is up, try restarting the connection app.
 
-### App never offers the files after logging in
+### App never offers the file after logging in
 
-**Symptom:** You logged in and see the Omnivox home page, but the app never offers `cookies.json` / `config.json` to save.
+**Symptom:** You logged in and see the Omnivox home page, but the app never offers `session.json` to save.
 
 **Cause:** The app captures the session when Omnivox calls `WebUI.SetDefaultPage` internally. If the login flow changed or was interrupted, this command may not have fired.
 
-**Fix:** Close the window and try again. Make sure you complete the full login — enter credentials, go through any verification steps, and wait for the main Omnivox portal to load.
+**Fix:** Close the window and try again. Make sure you complete the full login: enter credentials, go through any verification steps, and wait for the main Omnivox portal to load.
 
-### Can't find the saved files
+### Can't find the saved file
 
-**Symptom:** You saved `cookies.json` and `config.json` but can't find them.
+**Symptom:** You saved `session.json` but can't find it.
 
-**Cause:** The app saves each file through a save dialog — they went wherever you chose (typically your Downloads folder).
+**Cause:** The app saves the file through a save dialog, so it went wherever you chose (typically your Downloads folder).
 
-**Fix:** Find them and move them into your data folder — the app does not place them there for you. See [Setup — the data folder](Setup#2-the-data-folder).
+**Fix:** Find it and move it into your data folder. The app does not place it there for you. See [Setup: the data folder](Setup#2-the-data-folder).
 
 ---
 
 ## Server Startup
 
-### "Cookie file not found" or "Configuration file not found"
+### "No config.json in ..."
 
-**Symptom:** Server crashes on `npm start` with one of these errors.
+**Symptom:** Server crashes on start with `No config.json in <path>. Log in with the auth app and place session.json there.`
 
-**Cause:** The session files aren't in the data folder — the connection app doesn't place them automatically; you save them yourself and move them there.
+**Cause:** The server has never been given a session: there is no `session.json` to import and no `config.json` from an earlier one. The connection app doesn't place the file automatically; you save it yourself and move it into the data folder.
 
 **Fix:**
-1. Run the Electron app, complete login, and save both files (see above)
-2. Place them in the data folder and verify:
+1. Run the connection app, complete login, and save `session.json` (see above)
+2. Place it in the data folder shown in the error message and verify:
    ```bash
-   ls data/cookies.json data/config.json
+   ls data/session.json
    ```
-3. If deploying to a remote server, copy the files into the server's data folder:
+3. If deploying to a remote server, copy the file into the server's data folder:
    ```bash
-   scp cookies.json config.json user@server:omnivox-mcp/data/
+   scp session.json user@server:omnivox-mcp/data/
    ```
 4. Make sure `OMNIVOX_DATA_DIR` points at that folder (unset, the server uses `data/` at the project root)
+5. Start the server again
 
-### "Missing required configuration fields"
+### `session.json` disappeared from the data folder
 
-**Symptom:** Server crashes saying `config.json` is missing required fields.
+**Symptom:** The file you placed in the data folder is gone after the server started.
 
-**Cause:** The `config.json` file is corrupted or incomplete — usually from an interrupted auth session.
+**Cause:** This is expected. `session.json` is one time only: the server imports it into `config.json` and the `browser/` profile, then deletes it.
 
-**Fix:** Re-run the Electron app:
-```bash
-npm run reset
-cd omnivox-connection && npm start
-```
+**Fix:** Nothing to do. The session now lives in `browser/` and survives restarts. See [what the server does with `session.json`](Setup#what-the-server-does-with-sessionjson).
+
+### New `session.json` is ignored
+
+**Symptom:** You placed a new `session.json` in the data folder but the server is still on the old session (or still logged out), and the file is still there.
+
+**Cause:** The file is only read at startup.
+
+**Fix:** Restart the server. It will wipe the old config and browser profile, import the new session and delete the file. If the file is still there after a restart, check the startup log for a browser launch error and that the file is in the folder printed as `Data directory:`.
+
+### Still using `cookies.json` + `config.json`
+
+**Symptom:** You followed an older guide and have a `cookies.json` and a `config.json` from the connection app.
+
+**Cause:** Those two files were replaced by a single `session.json`. The server no longer reads `cookies.json`, so a new install set up with them starts logged out. An install that was already running is not affected: its session is in `browser/`.
+
+**Fix:** Get the current connection app (the `.exe` from the releases page, or `git pull` and run it from source), log in again and place the `session.json` it gives you in the data folder. A leftover `cookies.json` in the data folder is unused and can be deleted.
 
 ### Puppeteer fails to launch (Linux)
 
@@ -117,20 +130,16 @@ PORT=3001 npm start
 
 ### Requests suddenly start failing
 
-**Symptom:** Tools/endpoints that were working now return errors or empty data.
+**Symptom:** Tools that were working now answer that the Omnivox session has expired or was logged out (a `409` on the REST gateway and the `/Mobl/*` proxy).
 
-**Cause:** The Omnivox session expired. Sessions don't last forever — Omnivox may invalidate them after inactivity or periodically.
+**Cause:** The Omnivox session expired. Sessions don't last forever: Omnivox may invalidate them after inactivity or periodically.
 
-**Fix:** Re-authenticate:
-```bash
-npm run reset
-cd omnivox-connection && npm start
-# Log in, save cookies.json + config.json, close the window
-# Place both files back into the data folder
-cd .. && npm start
-```
+**Fix:** Install a new session:
+1. Run the connection app, log in and save a new `session.json`
+2. Place it in the data folder
+3. Restart the server
 
-`npm run reset` clears the stale browser profile and session files from the data folder (it honors `OMNIVOX_DATA_DIR`), so the server starts fresh. The access key is cleared too — update clients with the new one after restart.
+No reset is needed: on startup the server sees the new `session.json`, wipes the stale config and browser profile itself, and deletes the file once imported. The access key does not change. Setting `BROWSER_REFRESH_INTERVAL` (e.g. `10`) on a long-running instance helps the session last.
 
 ### "Skytech is not defined" or timeout waiting for Skytech
 
@@ -141,7 +150,7 @@ cd .. && npm start
 **Fix:**
 1. Check your internet connection
 2. Verify Omnivox is accessible: `https://mobl.omnivox.ca`
-3. Re-authenticate with `npm run reset` + Electron app
+3. Re-authenticate: place a new `session.json` from the connection app in the data folder and restart
 
 ### Download links return 401 or 403
 
@@ -155,16 +164,16 @@ cd .. && npm start
 
 ## Cross-Machine Setup
 
-### Copied files but server still fails
+### Copied the file but server still fails
 
-**Symptom:** You copied `cookies.json` and `config.json` to the server but it still says files not found.
+**Symptom:** You copied `session.json` to the server but it still says `No config.json in ...`.
 
-**Cause:** Files aren't in the directory the server actually reads.
+**Cause:** The file isn't in the directory the server actually reads.
 
-**Fix:** The server reads the data folder from `OMNIVOX_DATA_DIR`, falling back to `data/` at the project root. Put the files where the server looks:
+**Fix:** The server reads the data folder from `OMNIVOX_DATA_DIR`, falling back to `data/` at the project root. Put the file where the server looks:
 ```bash
 mkdir -p data
-cp cookies.json config.json data/
+cp session.json data/
 npm start
 ```
 
@@ -182,17 +191,19 @@ chmod 600 data/*.json
 
 ## Docker
 
-### Container can't find cookies/config
+### Container can't find the session
 
-**Symptom:** Container starts but crashes with "Cookie file not found."
+**Symptom:** Container starts but crashes with `No config.json in /data/omnivox`.
 
-**Cause:** The volume mount isn't mapping to a folder that has the session files.
+**Cause:** The volume mount isn't mapping to a folder that has your `session.json`.
 
-**Fix:** The `docker-compose.yml` mounts the host data folder (from `OMNIVOX_DATA_DIR`, default `./data`) into the container at `/data/omnivox`. Make sure the host folder has the auth files before starting:
+**Fix:** The `docker-compose.yml` mounts a host folder into the container at `/data/omnivox`. Check the `volumes` line points at your data folder, and make sure that folder has `session.json` before the first start:
 ```bash
-ls data/cookies.json data/config.json
+ls /path/to/your/data/session.json
 docker compose up --build
 ```
+
+On a host where you can't mount a volume, the `OMNIVOX_SESSION` environment variable can carry the contents of `session.json` instead (see [Setup: environment variables](Setup#environment-variables)).
 
 ### Chromium crashes inside container
 
