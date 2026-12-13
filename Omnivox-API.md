@@ -2,12 +2,12 @@
 
 This page is for **your own code**: dashboards, bots, scripts, widgets, a custom client, a data export. For that you don't want the [[Tools]], which answer in markdown written for AI assistants. You want Omnivox's own data, and the server gives you two things for it:
 
-- **The `/Mobl/*` proxy**: send requests straight to the Omnivox mobile API through the server's logged-in session, and get back exactly what Omnivox answered.
+- **The `/Mobl/` proxy**: send requests straight to the Omnivox mobile API through the server's logged-in session, and get back exactly what Omnivox answered.
 - **The API docs** in the repo's [`docs/`](https://github.com/Beat-YT/omnivox-mcp/tree/main/docs): Omnivox has no public documentation for this API, so the project maps it as it goes, endpoint by endpoint.
 
 Together they are a plain HTTP + JSON API over your Omnivox account, usable from any language.
 
-## The `/Mobl/*` proxy
+## The `/Mobl/` proxy
 
 Any request to `/Mobl/...` on the server is forwarded to the same path on Omnivox. It runs inside the server's logged-in browser, through the mobile app's own request code, so the session cookies, the challenge-response auth and the encoding are handled for you. Any method and content type is accepted.
 

@@ -125,7 +125,7 @@ On first run the server generates a 32-byte hex access key at `<data folder>/acc
 From there, pick your path:
 
 - **An AI assistant** (Claude, custom GPTs, Open WebUI, agents): [[Connecting Assistants]]. It gets the [[Tools]], which answer in markdown written for the model.
-- **Your own code**: [[Omnivox API]]. The `/Mobl/*` proxy returns Omnivox's raw JSON, documented in the repo's `docs/`.
+- **Your own code**: [[Omnivox API]]. The `/Mobl/` proxy returns Omnivox's raw JSON, documented in the repo's `docs/`.
 
 ## Re-authentication
 

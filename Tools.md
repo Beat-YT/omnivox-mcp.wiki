@@ -4,7 +4,7 @@ The tools are the server's interface **for AI assistants**. Each one wraps a pie
 
 The same tools are served over MCP and over the REST gateway (`POST /tools/{tool-name}`); see [[Connecting Assistants]]. Over MCP the answer is a text block; over the gateway it is the same text as `text/markdown`. A few tools also produce a small JSON result (`get-terms`, `get-course-info`, `get-teachers`, `get-college-list`, `get-course-people`, `search-people`, `get-assignment-submit-link`, `get-service-link`), which the gateway returns instead of the text.
 
-> **Not an API for your code.** Tool output is tuned for models and its wording, layout and contents change whenever that makes an assistant better at the job. Don't parse it. For data your program can rely on, use the `/Mobl/*` proxy and the mobile API docs: [[Omnivox API]].
+> **Not an API for your code.** Tool output is tuned for models and its wording, layout and contents change whenever that makes an assistant better at the job. Don't parse it. For data your program can rely on, use the `/Mobl/` proxy and the mobile API docs: [[Omnivox API]].
 
 ## Conventions
 

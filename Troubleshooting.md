@@ -130,7 +130,7 @@ PORT=3001 npm start
 
 ### Requests suddenly start failing
 
-**Symptom:** Tools that were working now answer that the Omnivox session has expired or was logged out (a `409` on the REST gateway and the `/Mobl/*` proxy).
+**Symptom:** Tools that were working now answer that the Omnivox session has expired or was logged out (a `409` on the REST gateway and the `/Mobl/` proxy).
 
 **Cause:** The Omnivox session expired. Sessions don't last forever: Omnivox may invalidate them after inactivity or periodically.
 
@@ -160,7 +160,7 @@ No reset is needed: on startup the server sees the new `session.json`, wipes the
 
 **Fix:** Open Omnivox (app or website) and read the document or answer the survey yourself. The server never does it for you, since opening a mandatory document is recorded on your student file; `get-college-documents` tells you which one it is. For maintenance, wait it out.
 
-On the `/Mobl/*` proxy these blocks don't show up as a `409`: Omnivox answers `200` and says so in the response envelope. See [[Omnivox API]].
+On the `/Mobl/` proxy these blocks don't show up as a `409`: Omnivox answers `200` and says so in the response envelope. See [[Omnivox API]].
 
 ### Download, hand-in or service links don't work
 
@@ -254,5 +254,5 @@ Open an issue: https://github.com/Beat-YT/omnivox-mcp/issues
 
 - [[Setup]] — the data folder, re-authentication, environment variables
 - [[Connecting Assistants]] — MCP and REST gateway configuration, status codes
-- [[Omnivox API]] — `/Mobl/*` proxy errors and the Omnivox response envelope
+- [[Omnivox API]] — `/Mobl/` proxy errors and the Omnivox response envelope
 - [`docs/README.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/docs/README.md#common-response-envelope) — how Omnivox signals blocks and maintenance
