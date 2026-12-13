@@ -29,7 +29,7 @@ This project is unofficial and not affiliated with, endorsed by, or associated w
 
 ## Related
 
-- [README](https://github.com/Beat-YT/omnivox-mcp#readme) — what this project is, the security model, and why Omnivox updates don't break it
+- [README](https://github.com/Beat-YT/omnivox-mcp) — what this project is, the security model, and why Omnivox updates don't break it
 - [`docs/`](https://github.com/Beat-YT/omnivox-mcp/tree/main/docs) — the reverse-engineered Omnivox mobile API documentation
 - [`SKILL.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/SKILL.md) — agent guidelines and workflows, ready to hand to an assistant
 - [Releases](https://github.com/Beat-YT/omnivox-mcp/releases/latest) — the Windows connection app (`omnivox-connection.exe`)

@@ -34,7 +34,7 @@ The proxy reads responses as text, so it is meant for the JSON endpoints. Binary
 
 ## The docs
 
-Start with [`docs/README.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/docs/README.md). It covers what applies everywhere:
+Start with [`docs/`](https://github.com/Beat-YT/omnivox-mcp/tree/main/docs). It covers what applies everywhere:
 
 - **`AnSession`**: the term ID, `YYYYN` (e.g. `20263`). Many endpoints need it explicitly; valid values come back in `AnSessionDisponible`.
 - **The common response envelope**: the fields every response carries and how errors hide in them.
@@ -68,6 +68,6 @@ The other way around holds too: an assistant is better served by the tools than 
 
 - [[Tools]] — the assistant-facing interface, for comparison
 - [[Setup]] — getting the server and its access key
-- [README: in your own projects](https://github.com/Beat-YT/omnivox-mcp#in-your-own-projects) — ideas for what to build
-- [README: will this break?](https://github.com/Beat-YT/omnivox-mcp#will-this-break) — how stable the underlying session is
+- [README: in your own projects](https://github.com/Beat-YT/omnivox-mcp/blob/main/README.md#in-your-own-projects) — ideas for what to build
+- [README: will this break?](https://github.com/Beat-YT/omnivox-mcp/blob/main/README.md#will-this-break) — how stable the underlying session is
 - [`docs/`](https://github.com/Beat-YT/omnivox-mcp/tree/main/docs) — contributions welcome: if you chart a new endpoint, send it in

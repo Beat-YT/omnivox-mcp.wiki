@@ -200,5 +200,5 @@ Set as environment variables or in a `.env` file at the project root:
 - [[Connecting Assistants]] — next step for AI assistants
 - [[Omnivox API]] — next step for your own code
 - [[Troubleshooting]] — startup, session and Docker problems
-- [README: security](https://github.com/Beat-YT/omnivox-mcp#security) — what is stored where, and what the access key can do
+- [README: security](https://github.com/Beat-YT/omnivox-mcp/blob/main/README.md#security) — what is stored where, and what the access key can do
 - [Releases](https://github.com/Beat-YT/omnivox-mcp/releases/latest) — the Windows connection app
