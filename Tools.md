@@ -1,17 +1,17 @@
 # Tools
 
-The tools are the server's interface **for AI assistants**. Each one wraps a piece of Omnivox (grades, LÉA documents, MIO, the calendar...) and answers in **markdown written for a model to read**: summaries, flagged changes, IDs to use in the next call, and caveats such as "this list is incomplete, check the syllabus". Their descriptions double as instructions to the model.
+The tools are the server's interface **for AI assistants**. Each one wraps a piece of Omnivox (grades, LÉA documents, MIO, the calendar...) and answers in **markdown written for a model to read**: summaries, flagged changes, IDs to use in the next call, and caveats such as "this list is incomplete, check the syllabus". Their descriptions also tell the model how to use them.
 
 The same tools are served over MCP and over the REST gateway (`POST /tools/{tool-name}`); see [[Connecting Assistants]]. Over MCP the answer is a text block; over the gateway it is the same text as `text/markdown`. A few tools also produce a small JSON result (`get-terms`, `get-course-info`, `get-teachers`, `get-college-list`, `get-course-people`, `search-people`, `get-assignment-submit-link`, `get-service-link`), which the gateway returns instead of the text.
 
-> **Not an API for your code.** Tool output is tuned for models and its wording, layout and contents change whenever that makes an assistant better at the job. Don't parse it. For data your program can rely on, use the `/Mobl/` proxy and the mobile API docs: [[Omnivox API]].
+> **Not an API for your code.** Tool output is written for models and its wording, layout and contents change whenever that makes an assistant better at the job. Don't parse it. For data your program can rely on, use the `/Mobl/` proxy and the mobile API docs: [[Omnivox API]].
 
 ## Conventions
 
 - All `term_id` parameters are optional and default to the current academic term (`YYYYN`, e.g. `20263`; list them with `get-terms`). They are left out of the tables below.
 - `course_id` is the course number and group, e.g. `2434K5EM.1011`. Get it from `get-courses-summary`.
 - **Delta tracked** tools remember what they returned last time (in `deltaSnapshots.json` in the data folder) and mark what is new or changed since the previous call.
-- The live catalog with full input schemas is `GET /tools` or `GET /openapi.json` on a running server (or `omnivox tools` with the [shell wrapper](Connecting-Assistants#agents-with-a-shell-the-omnivox-wrapper)). It always matches the running version; this page can lag behind.
+- The live catalog with full input schemas is `GET /tools` or `GET /openapi.json` on a running server (or `omnivox tools` with the [shell wrapper](Connecting-Assistants#agents-with-a-shell-the-omnivox-wrapper)). It always matches the running version; this page can be out of date.
 
 ## Dashboard
 
@@ -46,7 +46,7 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 | `get-assignments-summary` | — | Per-course assignment counts, with the titles LÉA still lists as to hand in. Delta tracked. |
 | `get-course-assignments` | `course_id` | A course's assignments with deadlines and what is in the hand-in deposit. Returns `assignment_id` values. **Incomplete**: many teachers never post assignments here, so cross-check the syllabus from `get-course-documents`. |
 | `get-assignment-detail` | `course_id`, `assignment_id` | Deadline, instructions, deposit contents, teacher documents and corrected copies. Returns `file_id` values. A file in the deposit means something was uploaded, not that the work is finished. |
-| `get-assignment-file-link` | `course_id`, `assignment_id`, `file_id`, `role` | Fetch an assignment file, same delivery as `get-document-link`. `role`: `teacher_document`, `submission`, or `correction`. |
+| `get-assignment-file-link` | `course_id`, `assignment_id`, `file_id`, `role` | Fetch an assignment file, delivered the same way as `get-document-link`. `role`: `teacher_document`, `submission`, or `correction`. |
 | `get-assignment-submit-link` | `course_id`, `assignment_id` | Short link (15 min) that opens the Omnivox hand-in page, already logged in. **The user uploads the file themselves**: the tool never submits anything. Needs `MCP_SERVER_URL`; fails if online submission is closed for that assignment. |
 
 ## Schedule & Calendar
@@ -65,7 +65,7 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 | `get-mio-messages` | `folder_id`, `last_id`, `count` | Messages from a folder (inbox by default). 21 at a time, up to 100 via `count`. Paginate with `last_id`. |
 | `read-mio-message` | `message_id`, `mark_read` | Full content of one message, from any folder. `mark_read` sends a read receipt to the sender (default false). |
 | `search-mio-messages` | `query`, `folder_id` | Full-text search, across all folders or one via `folder_id`. |
-| `get-mio-attachment-link` | `message_id`, `attachment_id` | Fetch a MIO attachment, same delivery as `get-document-link`. |
+| `get-mio-attachment-link` | `message_id`, `attachment_id` | Fetch a MIO attachment, delivered the same way as `get-document-link`. |
 | `get-course-people` | `course_id` | Teachers and students in a course (max 75). Returns recipient IDs. |
 | `search-people` | `query` | Search students, teachers and employees by name. Returns recipient IDs. |
 | `send-mio-message` | `recipient_id`, `subject`, `message`, `hide_recipients` | **Sends a real message.** Confirm with the user first. `recipient_id` takes one ID or an array. `hide_recipients` (default false) hides recipients from each other (BCC). |

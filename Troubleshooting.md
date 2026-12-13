@@ -158,7 +158,7 @@ No reset is needed: on startup the server sees the new `session.json`, wipes the
 
 **Cause:** Omnivox itself is refusing, and the official app would show the same block. An unopened mandatory college document blocks every LÉA request until it is opened; a maintenance window returns no data at all.
 
-**Fix:** Open Omnivox (app or website) and read the document or answer the survey yourself. The server never does it for you, since opening a mandatory document is recorded on your student file; `get-college-documents` tells you which one it is. For maintenance, wait it out.
+**Fix:** Open Omnivox (app or website) and read the document or answer the survey yourself. The server never does it for you, since opening a mandatory document is recorded on your student file; `get-college-documents` tells you which one it is. For maintenance, wait until it ends.
 
 On the `/Mobl/` proxy these blocks don't show up as a `409`: Omnivox answers `200` and says so in the response envelope. See [[Omnivox API]].
 
@@ -167,10 +167,10 @@ On the `/Mobl/` proxy these blocks don't show up as a `409`: Omnivox answers `20
 **Symptom:** A link from `get-document-link`, `get-assignment-file-link`, `get-mio-attachment-link`, `get-assignment-submit-link` or `get-service-link` fails, or the tool gives no link at all.
 
 **Cause and fix:**
-- **401 "Invalid or expired":** links last 15 minutes, and they are kept in memory, so a server restart also kills them. Ask the tool for a new one.
+- **401 "Invalid or expired":** links last 15 minutes, and they are kept in memory, so a server restart also invalidates them. Ask the tool for a new one.
 - **403 on a service link:** `ENABLE_EXTERNAL_SERVICE_LINKS` is off. It is checked again when the link is opened, so turning it off also disables links already handed out.
 - **The link points at the wrong host:** `MCP_SERVER_URL` must be the URL clients actually reach the server at (your public domain behind the reverse proxy).
-- **The tool returns a file path instead of a link:** `MCP_SERVER_URL` is not set, so the file was saved to `<data folder>/downloads/` on the server. `get-assignment-submit-link` fails outright without it.
+- **The tool returns a file path instead of a link:** `MCP_SERVER_URL` is not set, so the file was saved to `<data folder>/downloads/` on the server. `get-assignment-submit-link` fails without it.
 
 ---
 

@@ -177,7 +177,7 @@ MCP_SERVER_URL=https://omnivox.example.com npm start
 - **HTTPS is essential** if the server is reachable beyond your machine. Without it, the access key travels in plaintext.
 - **The server listens on all interfaces** and has no bind-address option — restrict access with firewall rules, the Docker loopback port bind (`"127.0.0.1:3000:3000"`), or by keeping it behind the reverse proxy.
 - **Download tokens are short-lived but reusable.** Token-based download links expire after 15 minutes but can be used multiple times within that window. Don't share them with untrusted parties.
-- **Service links are full logins.** With `ENABLE_EXTERNAL_SERVICE_LINKS` on, `get-service-link` hands out links that log a browser into the whole Omnivox web portal, not just the mobile API. It is off by default; turn it on only if you want an assistant to reach those pages.
+- **Service links are full logins.** With `ENABLE_EXTERNAL_SERVICE_LINKS` on, `get-service-link` returns links that log a browser into the whole Omnivox web portal. It is off by default; turn it on only if you want an assistant to reach those pages.
 
 ## Environment Variables
 
@@ -189,7 +189,7 @@ Set as environment variables or in a `.env` file at the project root:
 | `OMNIVOX_DATA_DIR` | `data/` at the project root | Path to the data folder |
 | `OMNIVOX_SESSION` | *(none)* | Contents of `session.json` (JSON or base64), for hosts where a volume isn't an option. Last resort: only used when there is no `session.json` and the `browser/` folder doesn't exist |
 | `MCP_SERVER_URL` | *(none)* | Optional. Public base URL of the server (e.g. `https://omnivox.example.com`). Enables download links (`get-document-link`, `get-assignment-file-link`, `get-mio-attachment-link`; without it they save files to `<data folder>/downloads/`) and the short links of `get-assignment-submit-link` (required) and `get-service-link` |
-| `ENABLE_EXTERNAL_SERVICE_LINKS` | `false` | When `true` or `1`, `get-service-link` hands out pre-authenticated links to web-only Omnivox services (transcript, lockers, advisor appointments, ...). These log into the full web portal, which is why it is off by default |
+| `ENABLE_EXTERNAL_SERVICE_LINKS` | `false` | When `true` or `1`, `get-service-link` returns pre-authenticated links to web-only Omnivox services (transcript, lockers, advisor appointments, ...). These log into the full web portal, which is why it is off by default |
 | `BROWSER_LAUNCH_ARGS` | *(none)* | Extra Chrome flags, space-separated, appended to the defaults. Docker needs `--no-sandbox --disable-setuid-sandbox` since Chrome runs as root there (the example compose file sets it) |
 | `BROWSER_SLEEP` | `false` | When `true`, the browser closes after 5 minutes of inactivity and relaunches on the next request. Saves memory at the cost of a cold-start delay. Not recommended for Docker |
 | `BROWSER_REFRESH_INTERVAL` | *(disabled)* | Interval in **minutes** between automatic page refreshes to keep the Omnivox session alive. Recommended for long-lived instances (e.g. `10`). Disabled when `BROWSER_SLEEP` is `true` |
