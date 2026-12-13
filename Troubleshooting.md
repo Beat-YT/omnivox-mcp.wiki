@@ -152,13 +152,25 @@ No reset is needed: on startup the server sees the new `session.json`, wipes the
 2. Verify Omnivox is accessible: `https://mobl.omnivox.ca`
 3. Re-authenticate: place a new `session.json` from the connection app in the data folder and restart
 
-### Download links return 401 or 403
+### Tools refuse with a mandatory document, survey or maintenance message
 
-**Symptom:** URLs from `get-document-link` or `get-assignment-file-link` don't work.
+**Symptom:** Tools answer that a mandatory college document or survey has to be completed first, that a module is unavailable, or that Omnivox is in maintenance (a `409` on the REST gateway).
 
-**Cause:**
-- **401:** The web token expired (tokens last 15 minutes). Generate a new link.
-- **403:** `MCP_SERVER_URL` is not set or doesn't match the URL you're accessing. Download link tools require the server to be publicly accessible.
+**Cause:** Omnivox itself is refusing, and the official app would show the same block. An unopened mandatory college document blocks every LÉA request until it is opened; a maintenance window returns no data at all.
+
+**Fix:** Open Omnivox (app or website) and read the document or answer the survey yourself. The server never does it for you, since opening a mandatory document is recorded on your student file; `get-college-documents` tells you which one it is. For maintenance, wait it out.
+
+On the `/Mobl/*` proxy these blocks don't show up as a `409`: Omnivox answers `200` and says so in the response envelope. See [[Omnivox API]].
+
+### Download, hand-in or service links don't work
+
+**Symptom:** A link from `get-document-link`, `get-assignment-file-link`, `get-mio-attachment-link`, `get-assignment-submit-link` or `get-service-link` fails, or the tool gives no link at all.
+
+**Cause and fix:**
+- **401 "Invalid or expired":** links last 15 minutes, and they are kept in memory, so a server restart also kills them. Ask the tool for a new one.
+- **403 on a service link:** `ENABLE_EXTERNAL_SERVICE_LINKS` is off. It is checked again when the link is opened, so turning it off also disables links already handed out.
+- **The link points at the wrong host:** `MCP_SERVER_URL` must be the URL clients actually reach the server at (your public domain behind the reverse proxy).
+- **The tool returns a file path instead of a link:** `MCP_SERVER_URL` is not set, so the file was saved to `<data folder>/downloads/` on the server. `get-assignment-submit-link` fails outright without it.
 
 ---
 
@@ -209,7 +221,9 @@ On a host where you can't mount a volume, the `OMNIVOX_SESSION` environment vari
 
 **Symptom:** Puppeteer errors about sandbox or GPU.
 
-**Fix:** The Dockerfile installs Chromium dependencies, but if you're using a custom base image, make sure the deps from the Dockerfile's `apt-get install` are present. Puppeteer runs with `--no-sandbox` in containers by default.
+**Cause:** Chrome runs as root in the container, and Chrome refuses to start its sandbox as root.
+
+**Fix:** Set `BROWSER_LAUNCH_ARGS=--no-sandbox --disable-setuid-sandbox` in the compose file's `environment` (the example compose file has it; a compose file written from an older example may not). If you're using a custom base image, also make sure the deps from the Dockerfile's `apt-get install` are present.
 
 ---
 
@@ -235,3 +249,10 @@ On a host where you can't mount a volume, the `OMNIVOX_SESSION` environment vari
 ## Still stuck?
 
 Open an issue: https://github.com/Beat-YT/omnivox-mcp/issues
+
+## Related
+
+- [[Setup]] — the data folder, re-authentication, environment variables
+- [[Connecting Assistants]] — MCP and REST gateway configuration, status codes
+- [[Omnivox API]] — `/Mobl/*` proxy errors and the Omnivox response envelope
+- [`docs/README.md`](https://github.com/Beat-YT/omnivox-mcp/blob/main/docs/README.md#common-response-envelope) — how Omnivox signals blocks and maintenance
