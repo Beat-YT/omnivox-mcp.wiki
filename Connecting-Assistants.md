@@ -58,7 +58,7 @@ The gateway accepts JSON bodies regardless of `Content-Type`. The access key goe
 
 What a call returns:
 
-- **`200`**: the tool's answer. For most tools that is **markdown** (`text/markdown`), the same text an MCP client gets, for the model to read as is. A few tools also produce a small structured result (`get-terms`, `get-course-info`, `get-teachers`, `get-course-people`, `search-people`, ...); for those the gateway returns that JSON instead. The spec says which is which.
+- **`200`**: the tool's answer. For most tools that is **markdown** (`text/markdown`), the same text an MCP client gets, for the model to read as is. A few tools also produce a small structured result (`get-terms`, `get-course-info`, `get-course-people`, `search-people`, ...); for those the gateway returns that JSON instead. The spec says which is which.
 - **`400`**: invalid arguments, with the failing fields in `issues`.
 - **`404`**: unknown or disabled tool.
 - **`409`**: Omnivox refused to answer: a mandatory college document or survey to complete, a maintenance window, an unavailable module, or an expired session. `error` holds a message for the assistant to pass on to the user. The spec declares this status, so assistant apps can show it as a normal tool result.

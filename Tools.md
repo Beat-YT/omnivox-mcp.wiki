@@ -2,7 +2,7 @@
 
 The tools are the server's interface **for AI assistants**. Each one wraps a piece of Omnivox (grades, LÉA documents, MIO, the calendar...) and answers in **markdown written for a model to read**: summaries, flagged changes, IDs to use in the next call, and caveats such as "this list is incomplete, check the syllabus". Their descriptions also tell the model how to use them.
 
-The same tools are served over MCP and over the REST gateway (`POST /tools/{tool-name}`); see [[Connecting Assistants]]. Over MCP the answer is a text block; over the gateway it is the same text as `text/markdown`. A few tools also produce a small JSON result (`get-terms`, `get-course-info`, `get-teachers`, `get-college-list`, `get-course-people`, `search-people`, `get-assignment-submit-link`, `get-service-link`), which the gateway returns instead of the text.
+The same tools are served over MCP and over the REST gateway (`POST /tools/{tool-name}`); see [[Connecting Assistants]]. Over MCP the answer is a text block; over the gateway it is the same text as `text/markdown`. A few tools also produce a small JSON result (`get-terms`, `get-course-info`, `get-college-list`, `get-course-people`, `search-people`, `get-assignment-submit-link`, `get-service-link`), which the gateway returns instead of the text.
 
 > **Not an API for your code.** Tool output is written for models and its wording, layout and contents change whenever that makes an assistant better at the job. Don't parse it. For data your program can rely on, use the `/Mobl/` proxy and the mobile API docs: [[Omnivox API]].
 
@@ -30,7 +30,7 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 | `get-course-evals` | `course_id` | Full eval breakdown: marks, weights, class stats, bonus/penalty adjustments, teacher comments. Ungraded evals show no mark. **Incomplete**: evals the teacher hasn't entered in LÉA don't appear; reconcile with the syllabus. |
 | `get-course-announcements` | `course_id` | Teacher announcements (communiqués) for a course. |
 | `get-absences` | — | Absence summaries for all courses. Delta tracked. |
-| `get-teachers` | — | Fallback: every teacher of the term with department, office, phone and MIO ID, but not which course they teach. Prefer `get-course-people`. |
+| `get-teachers` | `course_id` | The student's teachers with the course each one teaches, department, office, phone and MIO recipient ID. `course_id` keeps only the teachers of that course. |
 
 ## Documents
 
