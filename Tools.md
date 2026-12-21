@@ -68,8 +68,9 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 | `get-mio-attachment-link` | `message_id`, `attachment_id` | Fetch a MIO attachment, delivered the same way as `get-document-link`. |
 | `get-course-people` | `course_id` | Teachers and students in a course (max 75). Returns recipient IDs. |
 | `search-people` | `query` | Search students, teachers and employees by name. Returns recipient IDs. |
-| `send-mio-message` | `recipient_id`, `subject`, `message`, `hide_recipients` | **Sends a real message.** Confirm with the user first. `recipient_id` takes one ID or an array. `hide_recipients` (default false) hides recipients from each other (BCC). |
-| `reply-mio-message` | `message_id`, `message`, `subject`, `quote_original`, `reply_all` | **Sends a real reply** to the original sender, linked to the thread. Quotes the original by default; `reply_all` (default false) includes the other recipients. Subject defaults to "Re:" + original. |
+| `upload-mio-attachment` | `filename` | Uploads a file from `<data folder>/uploads/` to MIO and returns the `attachment_id` to pass to `send-mio-message` or `reply-mio-message`. See [[MIO Attachments]]. |
+| `send-mio-message` | `recipient_id`, `subject`, `message`, `attachment_ids`, `hide_recipients` | **Sends a real message.** Confirm with the user first. `recipient_id` takes one ID or an array. `attachment_ids` attaches uploaded files, see [[MIO Attachments]]. `hide_recipients` (default false) hides recipients from each other (BCC). |
+| `reply-mio-message` | `message_id`, `message`, `subject`, `attachment_ids`, `quote_original`, `reply_all` | **Sends a real reply** to the original sender, linked to the thread. Quotes the original by default; `reply_all` (default false) includes the other recipients. Subject defaults to "Re:" + original. `attachment_ids` attaches uploaded files, see [[MIO Attachments]]. |
 | `flag-mio-message` | `message_id`, `important`, `mark_unread` | Flag as important and/or mark as unread (à relire). |
 | `move-mio-message` | `message_id`, `folder_id` | Move to another folder. |
 | `delete-mio-message` | `message_id` | Move to trash (not permanent). One ID or an array. |
