@@ -31,6 +31,8 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 | `get-course-announcements` | `course_id` | Teacher announcements (communiqués) for a course. |
 | `get-absences` | — | Absence summaries for all courses. Delta tracked. |
 | `get-teachers` | `course_id` | The student's teachers with the course each one teaches, department, office, phone and MIO recipient ID. `course_id` keeps only the teachers of that course. |
+| `download-grades-transcript` | `lang` | The transcript as a PDF: every final grade posted, class averages, R score per course and overall. Delivered the same way as `get-document-link`. `lang`: `ANG` (default) or `FRA`. |
+| `download-progression-chart` | `lang`, `withPrealable` | The progression chart (grille de cheminement) as a PDF: every course of the program with its status, and the prerequisite rules. Delivered the same way as `get-document-link`. `withPrealable` (default true) includes the full list of prerequisites. |
 
 ## Documents
 
@@ -83,7 +85,8 @@ The same tools are served over MCP and over the REST gateway (`POST /tools/{tool
 |---|---|---|
 | `get-college-news` | `news_id`, `last_id` | Latest college news. With `news_id`, that article in full; `last_id` pages through older news. |
 | `get-college-list` | — | The colleges available to the user. |
-| `get-college-documents` | — | Official documents the college sent (admission letters, enrollment confirmations, notices). Only names them: an unopened mandatory one blocks every LÉA tool until the student opens it in Omnivox themselves, since opening it is recorded on their file. |
+| `get-college-documents` | — | Lists the official documents the college sent (admission letters, important dates, enrollment confirmations, notices), with which ones are unread or mandatory. Listing doesn't open them. |
+| `download-college-document` | `document_id`, `student_approved` | Fetch a college document, delivered the same way as `get-document-link`. **Opening an unread one is recorded on the student's file**, so the tool refuses until `student_approved` is true: the assistant has to name the document and ask first. Documents already opened need no approval. Secured documents can only be opened in Omnivox. |
 | `get-online-forms` | — | The college's online forms (workshop registrations, withdrawal requests, surveys) and whether each is open. Filling them stays in the Omnivox web portal. |
 
 ## Web-only services

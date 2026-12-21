@@ -156,9 +156,12 @@ No reset is needed: on startup the server sees the new `session.json`, wipes the
 
 **Symptom:** Tools answer that a mandatory college document or survey has to be completed first, that a module is unavailable, or that Omnivox is in maintenance (a `409` on the REST gateway).
 
-**Cause:** Omnivox itself is refusing, and the official app would show the same block. An unopened mandatory college document blocks every LÉA request until it is opened; a maintenance window returns no data at all.
+**Cause:** Omnivox itself is refusing, and the official app would show the same block. An unopened mandatory college document can block LÉA requests until it is opened; a maintenance window returns no data at all.
 
-**Fix:** Open Omnivox (app or website) and read the document or answer the survey yourself. The server never does it for you, since opening a mandatory document is recorded on your student file; `get-college-documents` tells you which one it is. For maintenance, wait until it ends.
+**Fix:**
+- **Mandatory document:** `get-college-documents` tells you which one it is. Open it in Omnivox (app or website), or let your assistant open it with `download-college-document`. The assistant has to ask you first, since opening it is recorded on your student file.
+- **Survey:** answer it yourself in Omnivox.
+- **Maintenance:** wait until it ends.
 
 On the `/Mobl/` proxy these blocks don't show up as a `409`: Omnivox answers `200` and says so in the response envelope. See [[Omnivox API]].
 

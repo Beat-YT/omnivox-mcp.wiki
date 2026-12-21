@@ -26,11 +26,26 @@ The response is Omnivox's, untouched: same status, same content type, same body.
 | Status | Meaning |
 |---|---|
 | Omnivox's own | The request reached Omnivox. Usually `200`, **even for errors**: Omnivox signals blocks, maintenance and unavailable modules in the response body, not the status. Check the [common response envelope](https://github.com/Beat-YT/omnivox-mcp/blob/main/docs/README.md#common-response-envelope) (`NaviguerPage`, `IsPeriodeArret`, `IsAvailable`) before trusting the data |
+| `400` | Omnivox answered with an HTTP error. Check the path and the request body |
 | `401` / `403` | Missing / wrong access key |
 | `409` | The server's Omnivox session is logged out. The request was not sent; `error` says so. Install a new session ([Setup: re-authentication](Setup#re-authentication)) |
 | `502` | The server could not make the request (browser not ready, network failure) |
 
-The proxy reads responses as text, so it is meant for the JSON endpoints. Binary files (`Get...Fichier` endpoints) don't come through intact.
+### Files and images
+
+By default the proxy reads responses as text, which damages binary files. To download a file or an image, add the header `X-Mcp-Direct-Request: true` (or `1`):
+
+```bash
+curl "http://localhost:3000/Mobl/College/GetImageDefault" \
+  -H "Authorization: Bearer YOUR_KEY" -H "X-Mcp-Direct-Request: true" \
+  -o image.jpg
+```
+
+The request is then sent with the session cookies but without Omnivox's challenge, and the response is streamed byte for byte, whatever its size. HTTP errors come back with Omnivox's own status, such as `404`.
+
+Use it for files and images only (`Get...Fichier`, `GetAttachement`, `GetImage...`, `GetPhoto...`). The JSON endpoints need the challenge, and without it can answer `200` with no data.
+
+Some downloads change your account: fetching a LÉA document marks it as read, and fetching an unread college document is recorded on your student file.
 
 ## The docs
 
